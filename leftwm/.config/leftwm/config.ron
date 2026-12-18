@@ -25,35 +25,23 @@
         "9",
     ],
     max_window_width: None,
+    // Five layouts, cycled with Mod+Ctrl+j/k. The first one is what a fresh tag starts in.
+    // Dropped 2026-12-18: EvenHorizontal, EvenVertical, MainAndHorizontalStack,
+    // RightMainAndVertStack, Fibonacci, Dwindle, CenterMainBalanced, CenterMainFluid.
+    // Their definitions are in git history (dotfiles) if one is ever missed.
     layouts: [
-        "CenterMain",
-        "EvenHorizontal",
-        "EvenVertical",
-        "Monocle",
+        "CenterMain",       // main in the middle, one window either side
+        "MainAndVertStack", // classic master + stack
+        "MainAndDeck",      // master + one stacked "card", cycle the deck with focus keys
+        "Monocle",          // one window, full workspace: max screen per window
         "Grid",
-        "MainAndVertStack",
-        "MainAndHorizontalStack",
-        "RightMainAndVertStack",
-        "Fibonacci",
-        "Dwindle",
-        "MainAndDeck",
-        "CenterMainBalanced",
-        "CenterMainFluid",
     ],
     layout_definitions: [
-        (name: "EvenHorizontal", flip: None, rotate: North, reserve: None, columns: (flip: None, rotate: North, main: None, stack: (flip: None, rotate: North, split: Vertical), second_stack: None)),
-        (name: "EvenVertical", flip: None, rotate: North, reserve: None, columns: (flip: None, rotate: North, main: None, stack: (flip: None, rotate: North, split: Horizontal), second_stack: None)),
+        (name: "CenterMain", flip: None, rotate: North, reserve: None, columns: (flip: None, rotate: North, main: (count: 1, size: 0.5, flip: None, rotate: North, split: Vertical), stack: (flip: None, rotate: North, split: None), second_stack: (flip: None, rotate: North, split: Horizontal))),
+        (name: "MainAndVertStack", flip: None, rotate: North, reserve: None, columns: (flip: None, rotate: North, main: (count: 1, size: 0.5, flip: None, rotate: North, split: Vertical), stack: (flip: None, rotate: North, split: Horizontal), second_stack: None)),
+        (name: "MainAndDeck", flip: None, rotate: North, reserve: None, columns: (flip: None, rotate: North, main: (count: 1, size: 0.5, flip: None, rotate: North, split: None), stack: (flip: None, rotate: North, split: None), second_stack: None)),
         (name: "Monocle", flip: None, rotate: North, reserve: None, columns: (flip: None, rotate: North, main: None, stack: (flip: None, rotate: North, split: None), second_stack: None)),
         (name: "Grid", flip: None, rotate: North, reserve: None, columns: (flip: None, rotate: North, main: None, stack: (flip: None, rotate: North, split: Grid), second_stack: None)),
-        (name: "MainAndVertStack", flip: None, rotate: North, reserve: None, columns: (flip: None, rotate: North, main: (count: 1, size: 0.5, flip: None, rotate: North, split: Vertical), stack: (flip: None, rotate: North, split: Horizontal), second_stack: None)),
-        (name: "MainAndHorizontalStack", flip: None, rotate: North, reserve: None, columns: (flip: None, rotate: North, main: (count: 1, size: 0.5, flip: None, rotate: North, split: Vertical), stack: (flip: None, rotate: North, split: Vertical), second_stack: None)),
-        (name: "RightMainAndVertStack", flip: None, rotate: North, reserve: None, columns: (flip: None, rotate: South, main: (count: 1, size: 0.5, flip: None, rotate: North, split: Vertical), stack: (flip: None, rotate: North, split: Horizontal), second_stack: None)),
-        (name: "Fibonacci", flip: None, rotate: North, reserve: None, columns: (flip: None, rotate: North, main: (count: 1, size: 0.5, flip: None, rotate: North, split: Vertical), stack: (flip: None, rotate: North, split: Fibonacci), second_stack: None)),
-        (name: "Dwindle", flip: None, rotate: North, reserve: None, columns: (flip: None, rotate: North, main: (count: 1, size: 0.5, flip: None, rotate: North, split: Vertical), stack: (flip: None, rotate: North, split: Dwindle), second_stack: None)),
-        (name: "MainAndDeck", flip: None, rotate: North, reserve: None, columns: (flip: None, rotate: North, main: (count: 1, size: 0.5, flip: None, rotate: North, split: None), stack: (flip: None, rotate: North, split: None), second_stack: None)),
-        (name: "CenterMain", flip: None, rotate: North, reserve: None, columns: (flip: None, rotate: North, main: (count: 1, size: 0.5, flip: None, rotate: North, split: Vertical), stack: (flip: None, rotate: North, split: None), second_stack: (flip: None, rotate: North, split: Horizontal))),
-        (name: "CenterMainBalanced", flip: None, rotate: North, reserve: None, columns: (flip: None, rotate: North, main: (count: 1, size: 0.5, flip: None, rotate: North, split: Vertical), stack: (flip: None, rotate: North, split: Dwindle), second_stack: (flip: None, rotate: North, split: Dwindle))),
-        (name: "CenterMainFluid", flip: None, rotate: North, reserve: Reserve, columns: (flip: None, rotate: North, main: (count: 1, size: 0.5, flip: None, rotate: North, split: Vertical), stack: (flip: None, rotate: North, split: None), second_stack: (flip: None, rotate: North, split: Horizontal))),
     ],
     layout_mode: Tag,
     insert_behavior: Bottom,
@@ -78,7 +66,22 @@
         ( window_class: "flappydragon", spawn_floating: true ), // Hands on Rust
         ( window_class: "dragans_fury", spawn_floating: true ), // Hands on Rust
         ( window_class: "pod_room", spawn_floating: true ), // Hands on Rust
+
+        // Keep-capturable windows (see window_hiding_strategy below).
+        // Unmap hides windows on other tags for real, so OBS "Window Capture"
+        // goes black for them. Uncomment the ones you record from another tag;
+        // MoveOnly parks them off-screen still drawing (costs CPU/battery).
+        // window_class is a regex; check real values with `xprop WM_CLASS`.
+        // ( window_class: "^org.wezfurlong.wezterm$", hiding_strategy: MoveOnly ), // terminal demos
+        // ( window_class: "^Vivaldi-stable$", hiding_strategy: MoveOnly ),         // browser demos
+        // ( window_class: "^86Box$", hiding_strategy: MoveOnly ),                  // vintage machine demos
+        // ( window_class: "^mpv$", hiding_strategy: MoveOnly ),                    // video playback
+        // ( window_class: "^kirocrew-desktop$", hiding_strategy: MoveOnly ),       // KiroCrew demos
     ],
+    // Hide windows on non-visible tags by unmapping them (classic WM behaviour).
+    // LeftWM's default, MoveOnly, parks them off-screen at about -5732,-3508 where
+    // they keep rendering: Vivaldi measured 8.8% of a core on a hidden tag (2026-12-18).
+    window_hiding_strategy: Unmap,
     disable_current_tag_swap: false,
     disable_tile_drag: false,
     disable_window_snap: true,
@@ -132,8 +135,8 @@
         (command: PreviousLayout, value: "", modifier: ["modkey", "Control"], key: "j"),
         (command: FocusWorkspaceNext, value: "", modifier: ["modkey"], key: "l"),
         (command: FocusWorkspacePrevious, value: "", modifier: ["modkey"], key: "h"),
-        (command: IncreaseMainWidth, value: "1", modifier: ["modkey", "Shift"], key: "l"),
-        (command: DecreaseMainWidth, value: "1", modifier: ["modkey", "Shift"], key: "h"),
+        (command: IncreaseMainSize, value: "1", modifier: ["modkey", "Shift"], key: "l"),
+        (command: DecreaseMainSize, value: "1", modifier: ["modkey", "Shift"], key: "h"),
         (command: ToggleFullScreen, modifier: ["modkey"], key: "f"),
         (command: ToggleSticky, modifier: ["modkey"],key: "v"),
         (command: ToggleFloating, modifier: ["modkey", "Control"], key: "f"),
@@ -149,6 +152,8 @@
         (command: GotoTag, value: "7", modifier: ["modkey"], key: "7"),
         (command: GotoTag, value: "8", modifier: ["modkey"], key: "8"),
         (command: GotoTag, value: "9", modifier: ["modkey"], key: "9"),
+        // MoveToTag stays: leftwm-command --list says "use SendWindowToTag", but in 0.5.5
+        // SendWindowToTag only exists for leftwm-command; config.ron keybinds don't accept it.
         (command: MoveToTag, value: "1", modifier: ["modkey", "Shift"], key: "1"),
         (command: MoveToTag, value: "2", modifier: ["modkey", "Shift"], key: "2"),
         (command: MoveToTag, value: "3", modifier: ["modkey", "Shift"], key: "3"),
