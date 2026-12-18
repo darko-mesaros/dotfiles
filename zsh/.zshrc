@@ -1,5 +1,5 @@
-# Kiro CLI pre block. Keep at the top of this file.
-[[ -f "${HOME}/.local/share/kiro-cli/shell/zshrc.pre.zsh" ]] && builtin source "${HOME}/.local/share/kiro-cli/shell/zshrc.pre.zsh"
+# Added by Kiro CLI
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="${PATH:+$PATH:}$HOME/.local/bin" ;; esac
 # CURRENT zshrc REQUIREMENTS:
 # exa
 # bashmount
@@ -61,7 +61,7 @@ alias cd="z"
 alias cdi="zi"
 alias zshedit="vim ~/.zshrc"
 alias cggpg="gpg --quiet --decrypt \"$HOME/workspace/keys/chatgpt.txt.gpg\" > /dev/null"
-#alias bat="upower -i /org/freedesktop/UPower/devices/battery_BAT0"
+alias batz="upower -i /org/freedesktop/UPower/devices/battery_BAT0"
 alias wifi='nmcli dev wifi | sort -k3 -nr | awk '\''!seen[$2]++'\'''
 alias q='kiro-cli'
 
@@ -142,8 +142,6 @@ eval "$(starship init zsh)"
 
 [[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
 
-# Kiro CLI post block. Keep at the bottom of this file.
-[[ -f "${HOME}/.local/share/kiro-cli/shell/zshrc.post.zsh" ]] && builtin source "${HOME}/.local/share/kiro-cli/shell/zshrc.post.zsh"
 
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f "$HOME/tmp/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/tmp/google-cloud-sdk/path.zsh.inc"; fi
@@ -156,3 +154,6 @@ if [ -f "$HOME/.nebius/path.zsh.inc" ]; then source "$HOME/.nebius/path.zsh.inc"
 # The next line enables shell command completion for Nebius CLI.
 if [ -f "$HOME/.nebius/completion.zsh.inc" ]; then source "$HOME/.nebius/completion.zsh.inc"; fi
 alias fix-memory="~/.local/bin/fix-memory"
+
+# Pi
+export PATH="$HOME/bin:$PATH"
