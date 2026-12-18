@@ -98,6 +98,7 @@
         (command: Execute, value: "rofi -modi emoji -font 'Iosevka Nerd Font Mono 18' -show emoji -width 30 -location 6", modifier: ["modkey", "Shift"], key: "period"),
         (command: Execute, value: "rofi -modi calc -font 'Iosevka Nerd Font Mono 18' -show calc -no-show-match -no-sort -width 30 -location 6", modifier: ["modkey", "Shift"], key: "c"),
         (command: Execute, value: "rofi-mixer -font 'Iosevka Nerd Font Mono 18' -show rofi-sink-mixer -no-show-match -no-sort -width 30 -location 6", modifier: ["modkey", "Shift"], key: "v"),
+        (command: Execute, value: "rofi-theme", modifier: ["modkey"], key: "t"),
         (command: Execute, value: "ronema", modifier: ["modkey", "Control"], key: "F11"),
         
         // Applications

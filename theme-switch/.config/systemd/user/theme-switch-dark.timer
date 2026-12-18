@@ -1,0 +1,10 @@
+[Unit]
+Description=Switch desktop appearance to dark mode at 20:00
+
+[Timer]
+OnCalendar=*-*-* 20:00:00
+Persistent=true
+Unit=theme-switch@dark.service
+
+[Install]
+WantedBy=timers.target

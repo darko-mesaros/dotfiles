@@ -1,0 +1,10 @@
+[Unit]
+Description=Switch desktop appearance to light mode at 08:00
+
+[Timer]
+OnCalendar=*-*-* 08:00:00
+Persistent=true
+Unit=theme-switch@light.service
+
+[Install]
+WantedBy=timers.target
