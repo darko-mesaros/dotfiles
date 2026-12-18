@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Long-running oatbar feeders. oatbar runs commands that have no `interval` once and
+# reads every line they print, so these replace per-second/per-minute process spawns.
+#
+#   oatbar-watch clock    one line per minute, aligned to :00
+#   oatbar-watch battery  two lines (percent, watts) every 5 s; use line_names
+#   oatbar-watch wifi     on NetworkManager events, plus a 60 s refresh for signal %
+#   oatbar-watch vpn      on link events (WireGuard/tailscale0), plus a 60 s refresh
+#
+# Event watchers debounce bursts (nmcli prints several lines per change) and exit when
+# their monitor dies, so oatbar restarts them instead of us spinning.
+set -uo pipefail
+
+bat=/sys/class/power_supply/BAT0
+
+# Wait until the monitor on fd 3 prints something or $1 seconds pass.
+# Returns 1 if the monitor exited.
+wait_event() {
+  local _
+  read -r -t "$1" -u 3 _
+  local rc=$?
+  ((rc > 128)) && return 0 # timeout: periodic refresh
+  ((rc != 0)) && return 1  # EOF: monitor gone
+  while read -r -t 0.5 -u 3 _; do :; done # swallow the rest of the burst
+  return 0
+}
+
+wifi_state() {
+  nmcli -t -f active,ssid,signal dev wifi list --rescan no 2>/dev/null |
+    sed -n -E 's/^yes:(.*):([0-9]+)$/\1 (\2%)/p' | sed 's/\\:/:/g' |
+    awk 'NF { found=1; print; exit } END { if (!found) print "offline" }'
+}
+
+case "${1:-}" in
+  clock)
+    while :; do
+      printf '%(%a %b %e %H:%M)T\n' -1
+      sleep $((60 - 10#$(printf '%(%S)T' -1)))
+    done
+    ;;
+  battery)
+    while :; do
+      read -r cap <"$bat/capacity"
+      read -r status <"$bat/status"
+      read -r uw <"$bat/power_now"
+      case "$status" in Discharging) sign=- ;; Charging) sign=+ ;; *) sign= ;; esac
+      dw=$((uw / 100000)) # tenths of a watt, integer math, no awk
+      printf '%s\n%s%d.%d\n' "$cap" "$sign" $((dw / 10)) $((dw % 10))
+      sleep 5
+    done
+    ;;
+  wifi)
+    exec 3< <(nmcli monitor)
+    read -r -t 2 -u 3 _ # startup banner: "NetworkManager is running"
+    while :; do
+      wifi_state
+      wait_event 60 || exit 1
+    done
+    ;;
+  vpn)
+    exec 3< <(ip monitor link)
+    while :; do
+      "$HOME/.local/bin/oatbar-vpn-status"
+      wait_event 60 || exit 1
+    done
+    ;;
+  *)
+    echo "usage: oatbar-watch clock|battery|wifi|vpn" >&2
+    exit 2
+    ;;
+esac

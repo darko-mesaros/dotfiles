@@ -48,10 +48,14 @@ autorandr --change
 
 sleep 1
 
-# Load the pinned Oatbar 0.3.1 build as the primary bar. Keep the system package as fallback.
-OATBAR_031_BIN="$HOME/.local/opt/oatbar/0.3.1/bin"
-if [ -x "$OATBAR_031_BIN/oatbar" ]; then
-  PATH="$OATBAR_031_BIN:$PATH" "$OATBAR_031_BIN/oatbar" &
+# Load the newest pinned Oatbar build: main@a015bf4 (0.3.1 + crash fix, 2026-12-18),
+# then 0.3.1, then the system package. To roll back, delete or rename the main dir.
+oatbar_bin=""
+for d in "$HOME/.local/opt/oatbar/main-a015bf4/bin" "$HOME/.local/opt/oatbar/0.3.1/bin"; do
+  if [ -x "$d/oatbar" ]; then oatbar_bin="$d"; break; fi
+done
+if [ -n "$oatbar_bin" ]; then
+  PATH="$oatbar_bin:$PATH" "$oatbar_bin/oatbar" &
 else
   oatbar &
 fi

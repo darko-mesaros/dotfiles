@@ -45,20 +45,20 @@ active_foreground = "${theme_color}"
 active_output_format = '<span weight="bold">${value}</span>'
 font="Zed Plex Mono 16"
 
+# Commands without `interval` are started once and stream one line per update
+# (see oatbar-watch and the --watch flags). Before 2026-12-18 these were polled,
+# which cost ~9% of a core in process spawns alone.
 [[command]]
 name="ticker"
-command="~/workspace/projects/oatbar_commands/target/release/message_ticker -m 'Rust go Brrrr. '"
-interval=1
+command="~/workspace/projects/oatbar_commands/target/release/message_ticker -m 'Rust go Brrrr. ' --watch 1000"
 
 [[command]]
 name="cpu_bar"
-command="~/workspace/projects/oatbar_commands/target/release/barmon cpu --all-cores"
-interval=2
+command="~/workspace/projects/oatbar_commands/target/release/barmon --watch 2 cpu --all-cores"
 
 [[command]]
 name="memory_use"
-command="~/workspace/projects/oatbar_commands/target/release/barmon memory --percent"
-interval=30
+command="~/workspace/projects/oatbar_commands/target/release/barmon --watch 30 memory --percent"
 
 [[command]]
 name="disk_free"
@@ -67,19 +67,19 @@ interval=60
 
 [[command]]
 name="wifi_ssid"
-# Keep the block truthful when NetworkManager reports no active Wi-Fi connection.
-command = '''nmcli -t -f active,ssid,signal dev wifi | sed -n -E 's/^yes:(.*):([0-9]+)$/\1 (\2%)/p' | sed 's/\\:/:/g' | awk 'NF { found=1; print } END { if (!found) print "offline" }' '''
-interval=60
+# Event-driven: reprints on NetworkManager changes, plus every 60 s for signal %.
+# Reads cached AP data only (--rescan no), never triggers a scan.
+command="${HOME}/.local/bin/oatbar-watch wifi"
 
 [[command]]
 name="vpn_status"
-command="${HOME}/.local/bin/oatbar-vpn-status"
-interval=15
+# Event-driven: reprints on link changes (WireGuard up/down), plus every 60 s.
+command="${HOME}/.local/bin/oatbar-watch vpn"
 
 [[command]]
 name="clock"
-command="date '+%a %b %e %H:%M:%S'"
-interval=1
+# Minutes only, printed on the minute boundary.
+command="${HOME}/.local/bin/oatbar-watch clock"
 
 [[command]]
 name="desktop"
@@ -89,18 +89,13 @@ command="oatbar-desktop"
 name="keyboard"
 command="oatbar-keyboard"
 
-[[command]]
-name="battery_percent"
-command="cat /sys/class/power_supply/BAT0/capacity"
-interval=60
-
+# One process, two lines per update: capacity, then signed watts.
 # Sign reflects real net energy flow, not just plugged-in state: "Not charging"
-# (charge-threshold hold) and "Full" both render unsigned since there's no
-# actual charge/discharge happening.
+# (charge-threshold hold) and "Full" both render unsigned.
 [[command]]
-name="battery_power"
-command='''awk -v status="$(cat /sys/class/power_supply/BAT0/status)" 'BEGIN{sign=(status=="Discharging")?"-":(status=="Charging")?"+":""} {printf "%s%.1f", sign, $1/1000000}' /sys/class/power_supply/BAT0/power_now'''
-interval=5
+name="battery"
+command="${HOME}/.local/bin/oatbar-watch battery"
+line_names=["percent", "power"]
 
 # [[command]]
 # name="rec_notif"
@@ -146,7 +141,7 @@ value = '<span foreground="${theme_color}"><b>/</b></span> ${disk_free:value}'
 [[block]]
 name='battery_percent'
 type = 'text'
-value = '<span foreground="${theme_color}"><b>bat:</b></span> ${battery_percent:value}% (${battery_power:value}W)'
+value = '<span foreground="${theme_color}"><b>bat:</b></span> ${battery:percent}% (${battery:power}W)'
 
 [[block]]
 name = 'clock'
