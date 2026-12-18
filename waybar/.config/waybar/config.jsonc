@@ -1,0 +1,79 @@
+// Waybar for dwl (ipc patch). Layout and colors mirror ~/.config/oatbar.toml.
+// dwl/tags and dwl/window talk to dwl over the zdwl_ipc_manager_v2 protocol,
+// so they only work on a dwl built with the ipc patch.
+{
+    "layer": "top",
+    "position": "top",
+    "height": 32, // physical px at scale 1, same as oatbar
+    "spacing": 0,
+
+    "modules-left": ["custom/launcher", "dwl/tags", "dwl/window"],
+    "modules-right": [
+        "disk", "memory", "cpu", "network", "custom/vpn",
+        "battery", "clock", "tray"
+    ],
+
+    "custom/launcher": {
+        "format": "Run",
+        "tooltip": false,
+        "on-click": "rofi -show drun"
+    },
+
+    "dwl/tags": {
+        "num-tags": 9 // must match TAGCOUNT in dwl config.h
+    },
+
+    "dwl/window": {
+        "format": ":: {title} ::",
+        "hide-empty": true,
+        "max-length": 50,
+        "on-click": "rofi -show window"
+    },
+
+    "disk": {
+        "path": "/",
+        "interval": 60,
+        "format": "<span color='#00ffff'><b>/</b></span> {percentage_used}%"
+    },
+
+    "memory": {
+        "interval": 5,
+        "format": "<span color='#00ffff'><b>mem:</b></span> {percentage}% used"
+    },
+
+    "cpu": {
+        "interval": 2,
+        "format": "<span color='#00ffff'><b>cpu:</b></span> {usage}%"
+    },
+
+    "network": {
+        "interval": 10,
+        "format-wifi": "<span color='#00ffff'><b>wifi:</b></span> {essid} ({signalStrength}%)",
+        "format-ethernet": "<span color='#00ffff'><b>eth:</b></span> {ifname}",
+        "format-disconnected": "<span color='#00ffff'><b>wifi:</b></span> offline"
+    },
+
+    // Reuses the oatbar helper through a thin JSON wrapper so CSS can color the state.
+    "custom/vpn": {
+        "exec": "waybar-vpn-status",
+        "return-type": "json",
+        "interval": 5,
+        "format": "<span color='#00ffff'><b>vpn:</b></span> {}"
+    },
+
+    "battery": {
+        "bat": "BAT0",
+        "interval": 10,
+        "format": "<span color='#00ffff'><b>bat:</b></span> {capacity}% ({power:.1f}W)"
+    },
+
+    "clock": {
+        "interval": 1,
+        "format": "{:%a %b %e %H:%M:%S}",
+        "tooltip": false
+    },
+
+    "tray": {
+        "spacing": 6
+    }
+}

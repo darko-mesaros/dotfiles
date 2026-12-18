@@ -1,0 +1,61 @@
+/* Colors mirror oatbar.toml: theme_color #00FFFF, bar #191919dd, separators #FF00FF.
+ * Sizes are physical px (dwl scale 1). The bar is pinned to 32px tall, the same
+ * as oatbar's height=32, with 20px text so it fits. */
+
+* {
+    font-family: "Zed Plex Mono", "Iosevka Nerd Font Mono", monospace;
+    font-size: 20px;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+}
+
+window#waybar {
+    background: rgba(25, 25, 25, 0.867); /* #191919dd */
+    color: #ffffff;
+}
+
+/* Every module gets oatbar's magenta separator on its left edge */
+#disk, #memory, #cpu, #network, #custom-vpn, #battery, #clock, #tray {
+    padding: 0 10px;
+    border-left: 1px solid #ff00ff;
+}
+
+/* Module labels ("mem:", "cpu:" ...) are colored with Pango spans in config.jsonc,
+ * the same way oatbar does it, so only values take the module color here. */
+#custom-launcher {
+    color: #00ffff;
+    padding: 0 10px;
+}
+
+#tags button {
+    padding: 0 8px;
+    color: #808080;
+    background: transparent;
+    border-top: 2px solid transparent;
+}
+
+#tags button.occupied {
+    color: #ffffff;
+}
+
+/* oatbar: active_background #333333dd, overline + foreground in theme_color */
+#tags button.focused {
+    color: #00ffff;
+    background: rgba(51, 51, 51, 0.867);
+    border-top: 2px solid #00ffff;
+    font-weight: bold;
+}
+
+#tags button.urgent {
+    color: #191919;
+    background: #ff00ff;
+}
+
+#window {
+    padding: 0 10px;
+}
+
+#custom-vpn.up      { color: #00ff00; }
+#custom-vpn.down    { color: #808080; }
+#custom-vpn.unknown { color: #ffff00; }
