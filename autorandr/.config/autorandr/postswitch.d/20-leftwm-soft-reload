@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# LeftWM 0.5.5 can retain stale screen/layout state after a RandR change.
+# SoftReload saves the current state, restarts leftwm-worker, and restores it.
+# Wait briefly so LeftWM sees the new screen geometry before saving that state.
+set -euo pipefail
+
+if [[ -z "${DISPLAY:-}" ]] || ! command -v leftwm-command >/dev/null 2>&1; then
+    exit 0
+fi
+
+# Autostart and udev can run this outside a live LeftWM session.
+if ! pgrep -u "$UID" -x leftwm-worker >/dev/null; then
+    exit 0
+fi
+
+log_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
+mkdir -p "$log_dir"
+printf '%s profile=%s reloading leftwm\n' \
+    "$(date --iso-8601=seconds)" \
+    "${AUTORANDR_CURRENT_PROFILE:-unknown}" \
+    >> "$log_dir/autorandr-leftwm.log"
+
+sleep 1
+leftwm-command SoftReload
