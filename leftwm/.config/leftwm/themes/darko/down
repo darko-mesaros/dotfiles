@@ -2,6 +2,7 @@
 
 leftwm-command "UnloadTheme"
 
-pkill polybar
-pkill oatbar
-pkill polkit-mate-authentication-agent-1
+# Theme-managed bars stop here; session daemons such as polkit,
+# xcape and udiskie intentionally survive theme reloads.
+pkill -x polybar 2>/dev/null || true
+pkill -x oatbar 2>/dev/null || true

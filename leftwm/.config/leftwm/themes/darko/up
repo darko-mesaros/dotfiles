@@ -20,7 +20,11 @@ ln -s $SCRIPTPATH/down /tmp/leftwm-theme-down
 #  #compton &> /dev/null &
 #fi
 
-/usr/lib/mate-polkit/polkit-mate-authentication-agent-1 &
+# Polkit is a session-lifetime agent, not a theme component.
+polkit_agent=/usr/lib/mate-polkit/polkit-mate-authentication-agent-1
+if [ -x "$polkit_agent" ] && ! pgrep -u "$UID" -f "^$polkit_agent$" >/dev/null; then
+  "$polkit_agent" &
+fi
 
 case $HOSTNAME in
   jugoplastika) 
@@ -29,7 +33,9 @@ case $HOSTNAME in
   bessie) 
 	  # Any specific desktop thing?
 	  # Streamdeck UI
-	  streamdeck -n &> /dev/null &
+	  if ! pgrep -u "$UID" -x streamdeck >/dev/null; then
+	    streamdeck -n &> /dev/null &
+	  fi
 	  ;;
   *)   
 	  echo "How did I get in the middle of nowhere?";;
@@ -62,7 +68,11 @@ fi
 
 # Caps To Ctrl & Esc
 setxkbmap -option ctrl:nocaps
-xcape -e 'Control_L=Escape' -t 175
+if ! pgrep -u "$UID" -x xcape >/dev/null; then
+  xcape -e 'Control_L=Escape' -t 175 &
+fi
 
 # Udiskie
-udiskie &
+if ! pgrep -u "$UID" -x udiskie >/dev/null; then
+  udiskie &
+fi
