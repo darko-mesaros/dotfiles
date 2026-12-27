@@ -50,6 +50,10 @@
         (name: "Kiro", value: "wezterm", args: ["--config", "color_scheme=\"GruvboxDark\"", "--config", "set_environment_variables={EDITOR=\"vim\"}", "start", "kiro-cli", "--agent", "ghosty"], x: 0, y: 32, height: 1060, width: 960),
     ],
     window_rules: [
+        // Obsidian's settings window has the same WM_CLASS as the main vault.
+        // Match its title too so only Settings floats, not the vault window.
+        ( window_class: "^md\\.obsidian\\.[Oo]bsidian$", window_title: "^Settings - ", spawn_floating: true ),
+
         // floating windows:
         ( window_class: "pavucontrol", spawn_floating: true ),
         ( window_class: "signal", spawn_floating: true ),
@@ -57,6 +61,7 @@
         ( window_class: "pinentry", spawn_floating: true ),
         ( window_class: "nannou", spawn_floating: true ), // nannou creatine rust programming
         ( window_class: "1password", spawn_floating: true ), // 1password popup
+        ( window_class: "com.onepassword.onepassword", spawn_floating: true ), // 1password
         ( window_class: "unetbootin.elf", spawn_floating: true ), // unetbootin
         ( window_class: "streamdeck", spawn_floating: true ), // streamdeck
         ( window_class: "mpv", spawn_floating: true ), // mpv
